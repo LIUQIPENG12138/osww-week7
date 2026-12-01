@@ -3,17 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DU-FLEX 7주차 실습 통합 페이지 | 第7周实践统一入口</title>
+  <title>DU-FLEX 7주차 실습 통합 | 배틀필드 5 · 게임 룰렛 · 카페 매출 대시보드</title>
   <style>
     :root {
-      --bg: #0b101b;
-      --surface: #131b2e;
-      --surface-alt: #1b253d;
+      --bg: #0c111d;
+      --surface: #151d2e;
+      --surface-alt: #1c263d;
       --border: #2a3756;
       --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
       --blue: #60a5fa;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --radius: 16px;
     }
 
     *,
@@ -26,263 +31,1530 @@
     body {
       margin: 0;
       padding: 0;
-      height: 100%;
       background-color: var(--bg);
       color: var(--text);
-      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
       overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
     }
 
-    .portal {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
+    /* ===== 상단 통합 내비게이션 ===== */
     .topbar {
-      background: linear-gradient(135deg, #162036 0%, #0f172a 100%);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 22, 37, 0.94);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      gap: 10px;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       font-weight: 800;
-      color: var(--text);
       word-break: keep-all;
     }
 
     .brand-sub {
-      margin: 0;
+      margin: 2px 0 0;
       font-size: 0.78rem;
       color: var(--muted);
     }
 
-    .tabs {
+    .nav-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+      gap: 6px;
     }
 
-    .tab-btn {
+    .nav-btn {
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 10px;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
-    .tab-btn:hover {
+    .nav-btn:hover {
       border-color: var(--blue);
     }
 
-    .tab-btn.active {
+    .nav-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #0f172a;
     }
 
-    .actions {
+    /* ===== 공통 레이아웃 ===== */
+    .main-container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 32px;
     }
 
-    .view-btn {
+    .practice-section {
+      background: linear-gradient(180deg, rgba(21, 29, 46, 0.85) 0%, rgba(16, 23, 38, 0.95) 100%);
       border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
     }
 
-    .view-btn.active {
-      border-color: var(--blue);
-      color: var(--blue);
-      background: rgba(96, 165, 250, 0.12);
+    .practice-section[hidden] {
+      display: none;
     }
 
-    .open-link {
-      display: inline-block;
-      text-decoration: none;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #93c5fd;
-      border: 1px solid rgba(96, 165, 250, 0.4);
-      background: rgba(96, 165, 250, 0.12);
-    }
-
-    .open-link:hover {
-      background: rgba(96, 165, 250, 0.22);
-    }
-
-    .info-strip {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 18px;
-      font-size: 0.83rem;
-      color: var(--muted);
+    .badge-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
       gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .info-strip strong {
+    .badge {
+      display: inline-block;
+      padding: 4px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-blue {
+      background-color: rgba(96, 165, 250, 0.12);
+      color: var(--blue);
+      border-color: rgba(96, 165, 250, 0.3);
+    }
+
+    /* ===== [실습 1] 배틀필드 5 소개 ===== */
+    .hero-box {
+      background: linear-gradient(135deg, #1b2435 0%, #111827 100%);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      margin-bottom: 26px;
+    }
+
+    .hero-title {
+      margin: 0 0 12px;
+      font-size: clamp(1.4rem, 3.6vw, 2.15rem);
+      line-height: 1.3;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .highlight {
       color: var(--accent);
     }
 
-    .frame-stage {
+    .subtitle-zh {
+      display: block;
+      margin-top: 6px;
+      font-size: clamp(0.95rem, 2.3vw, 1.12rem);
+      font-weight: 500;
+      color: var(--blue);
+    }
+
+    .hero-intro {
+      margin: 0;
+      font-size: 1rem;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .intro-zh {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .sub-heading {
+      margin: 0 0 4px;
+      font-size: clamp(1.15rem, 2.8vw, 1.45rem);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .sub-caption {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .emoji-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .emoji-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .emoji-icon {
+      font-size: 2.6rem;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .emoji-card h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .card-zh {
+      margin: 0 0 8px;
+      font-size: 0.83rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--accent);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .step-body {
+      min-width: 0;
       flex: 1;
+    }
+
+    .step-body h3 {
+      margin: 0 0 5px;
+      font-size: 1.02rem;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .step-zh {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--blue);
+    }
+
+    .step-body p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    /* ===== [실습 2] 게임 메뉴 룰렛 ===== */
+    .section-head {
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: clamp(1.3rem, 3.2vw, 1.85rem);
+      word-break: keep-all;
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    .roulette-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .wheel-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      padding-top: 18px;
       display: flex;
       justify-content: center;
-      padding: 12px;
-      background: #090d16;
+      align-items: center;
     }
 
-    .preview-frame {
+    .pointer {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.85rem;
+      line-height: 1;
+      color: var(--accent);
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #rouletteCanvas {
       width: 100%;
-      height: calc(100vh - 130px);
-      min-height: 640px;
-      border: 1px solid var(--border);
+      max-width: 330px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      display: block;
+      box-shadow: 0 0 0 6px #232f4d, 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn:not(:disabled):active {
+      transform: scale(0.98);
+    }
+
+    .btn-spin {
+      width: 100%;
+      max-width: 330px;
+      padding: 13px 18px;
+      font-size: 1.06rem;
+      color: #0f172a;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn-spin:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .result-box {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
       border-radius: 14px;
-      background: #0f141b;
-      transition: width 0.2s ease;
+      padding: 14px 16px;
+      text-align: center;
+      transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
     }
 
-    .preview-frame.mobile-mode {
-      width: 375px;
-      max-width: 100%;
-      box-shadow: 0 0 0 6px #1e293b;
+    .result-box.winner {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.13);
+      transform: scale(1.02);
     }
 
-    @media (max-width: 768px) {
-      .topbar {
-        padding: 12px;
+    .result-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .result-text {
+      display: block;
+      font-size: clamp(1.3rem, 3.6vw, 1.9rem);
+      font-weight: 800;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .result-box.winner .result-text {
+      color: #fde68a;
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title-row h3 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .count-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .add-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f1524;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .add-form input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-add {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      color: #ffffff;
+      background: var(--primary);
+    }
+
+    .btn-add:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .status-msg {
+      min-height: 20px;
+      margin: 0 0 8px;
+      font-size: 0.84rem;
+      color: #fca5a5;
+    }
+
+    .game-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .game-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .game-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .game-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .btn-delete {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-delete:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.28);
+      color: #ffffff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* ===== [실습 3] 동네 카페 매출 대시보드 ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      display: block;
+      font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+      font-weight: 800;
+      word-break: keep-all;
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: var(--accent);
+    }
+
+    .warning-banner {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      font-size: 0.9rem;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+    }
+
+    th,
+    td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+    }
+
+    th.num,
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td.strong {
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .sub-zh {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .peak-row {
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .peak-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .bar-cell {
+      width: 130px;
+    }
+
+    .mini-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #f59e0b);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding-top: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .roulette-grid,
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .main-container {
+        padding: 14px 10px 40px;
+        gap: 22px;
       }
 
-      .frame-stage {
-        padding: 8px;
+      .practice-section {
+        padding: 16px 12px;
+        border-radius: 16px;
       }
 
-      .preview-frame {
-        height: calc(100vh - 180px);
-        min-height: 540px;
+      .hero-box {
+        padding: 18px 14px;
+      }
+
+      .emoji-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .step-item {
+        gap: 10px;
+        padding: 14px 12px;
+      }
+
+      .step-num {
+        width: 36px;
+        height: 36px;
+        font-size: 0.88rem;
+      }
+
+      .step-zh {
+        display: block;
+        margin-left: 0;
+        margin-top: 2px;
+      }
+
+      .panel {
+        padding: 14px 12px;
+      }
+
+      .add-form {
+        flex-direction: column;
+      }
+
+      .btn-add {
+        width: 100%;
+      }
+
+      .chart-box {
+        height: 250px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="portal">
-    <header class="topbar">
-      <div class="brand">
-        <h1 class="brand-title">DU-FLEX 7주차 실습 통합 런처 · 第7周实践统一入口</h1>
-        <p class="brand-sub">실습 1 · 실습 2 · 실습 3을 하나의 index.html에서 바로 전환해 확인할 수 있습니다</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">DU-FLEX 오픈소스소프트웨어 7주차 실습 · 第7周实践合集</h1>
+        <p class="brand-sub">설치 없이 이 index.html 파일 하나로 실습 1·2·3을 모두 실행할 수 있습니다 (单文件完整版)</p>
       </div>
-
-      <nav class="tabs" aria-label="실습 선택 탭">
-        <button class="tab-btn active" type="button" data-practice="p1">실습 1 · 배틀필드 5</button>
-        <button class="tab-btn" type="button" data-practice="p2">실습 2 · 게임 룰렛</button>
-        <button class="tab-btn" type="button" data-practice="p3">실습 3 · 카페 대시보드</button>
+      <nav class="nav-tabs" aria-label="실습 보기 선택">
+        <button class="nav-btn active" type="button" data-tab="all">전체 보기 · 全部</button>
+        <button class="nav-btn" type="button" data-tab="p1">실습 1 · 배틀필드 5</button>
+        <button class="nav-btn" type="button" data-tab="p2">실습 2 · 게임 룰렛</button>
+        <button class="nav-btn" type="button" data-tab="p3">실습 3 · 카페 대시보드</button>
       </nav>
-
-      <div class="actions">
-        <button class="view-btn active" type="button" data-mode="desktop">PC 폭</button>
-        <button class="view-btn" type="button" data-mode="mobile">모바일 폭 (375px)</button>
-        <a id="standaloneLink" class="open-link" href="practice1/index.html" target="_blank" rel="noopener">단독 창 열기 · 单独打开 ↗</a>
-      </div>
-    </header>
-
-    <div class="info-strip">
-      <span id="practiceMeta">
-        <strong>[실습 1]</strong> 파일 구성: <code>practice1/index.html</code>, <code>practice1/style.css</code> (2개 파일)
-      </span>
-      <span>실행 방법: 별도 설치 없이 <code>index.html</code> 더블클릭 실행</span>
     </div>
+  </header>
 
-    <main class="frame-stage">
-      <iframe
-        id="practiceFrame"
-        class="preview-frame"
-        src="practice1/index.html"
-        title="DU-FLEX 7주차 실습 미리보기"
-      ></iframe>
-    </main>
-  </div>
+  <main class="main-container">
+    <!-- ==================== [실습 1] 배틀필드 5 정적 홈페이지 ==================== -->
+    <section id="section-p1" class="practice-section" aria-labelledby="p1-title">
+      <div class="hero-box">
+        <div class="badge-row">
+          <span class="badge">실습 1 · MY HOBBY: GAME</span>
+          <span class="badge badge-blue">实践 1 · 我的爱好：游戏</span>
+        </div>
 
+        <h2 id="p1-title" class="hero-title">
+          내가 좋아하는 게임 – <span class="highlight">배틀필드 5</span>
+          <span class="subtitle-zh">我喜爱的游戏 — 战地5 (Battlefield V)</span>
+        </h2>
+
+        <p class="hero-intro">
+          압도적인 제2차 세계대전 전장 분위기 속에서 64명의 플레이어가 분대로 협동하며 파괴 가능한 전장을 누빌 수 있기 때문에 『배틀필드 5』를 가장 좋아합니다.
+          <span class="intro-zh">在极具震撼力的二战战场氛围中，64名玩家以小队协作并肩作战，在可破坏的动态战场上驰骋，这就是我最喜欢《战地5》的原因。</span>
+        </p>
+      </div>
+
+      <h3 class="sub-heading">이모지로 보는 『배틀필드 5』 매력 포인트 5가지</h3>
+      <p class="sub-caption">用5张表情符号卡片了解《战地5》的魅力</p>
+
+      <div class="emoji-grid">
+        <article class="emoji-card">
+          <div class="emoji-icon" aria-hidden="true">🪖</div>
+          <h3>현장감 넘치는 전장</h3>
+          <p class="card-zh">身临其境的战场体验</p>
+          <p class="card-desc">64인 대규모 멀티플레이와 사실적인 총기·폭발 사운드가 전장의 긴장감을 극대화합니다.</p>
+        </article>
+
+        <article class="emoji-card">
+          <div class="emoji-icon" aria-hidden="true">💥</div>
+          <h3>역동적인 지형 파괴</h3>
+          <p class="card-zh">动态物理破坏效果</p>
+          <p class="card-desc">포격과 탱크 공격으로 건물과 엄폐물이 실시간으로 무너지며 매 판 새로운 전장이 펼쳐집니다.</p>
+        </article>
+
+        <article class="emoji-card">
+          <div class="emoji-icon" aria-hidden="true">🤝</div>
+          <h3>분대 협동 플레이</h3>
+          <p class="card-zh">小队默契战术协作</p>
+          <p class="card-desc">4인 분대원끼리 서로 부활시키고 탄약과 체력을 보급하며 함께 거점을 점령합니다.</p>
+        </article>
+
+        <article class="emoji-card">
+          <div class="emoji-icon" aria-hidden="true">✈️</div>
+          <h3>보병·전차·전투기</h3>
+          <p class="card-zh">陆空协同立体作战</p>
+          <p class="card-desc">보병전부터 기갑전, 공중전까지 다양한 병과와 탑승 장비가 어우러져 전략의 폭이 넓습니다.</p>
+        </article>
+
+        <article class="emoji-card">
+          <div class="emoji-icon" aria-hidden="true">🗺️</div>
+          <h3>다채로운 역사 맵</h3>
+          <p class="card-zh">丰富多彩的历史地图</p>
+          <p class="card-desc">노르웨이의 설원, 네덜란드 시가지, 북아프리카 사막까지 아름다운 전장을 누빌 수 있습니다.</p>
+        </article>
+      </div>
+
+      <h3 class="sub-heading">내가 이 게임을 좋아하는 이유 5단계</h3>
+      <p class="sub-caption">我为何喜欢这款游戏的5个步骤</p>
+
+      <ol class="steps-list">
+        <li class="step-item">
+          <span class="step-num">01</span>
+          <div class="step-body">
+            <h3>전장에 합류하는 순간의 압도적 몰입감 <span class="step-zh">踏入战场瞬间的极致沉浸</span></h3>
+            <p>게임을 시작하고 낙하하거나 전선에 투입될 때 들리는 웅장한 음악과 전투 소리가 단숨에 집중하게 만듭니다.</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">02</span>
+          <div class="step-body">
+            <h3>내 스타일에 맞는 병과와 장비 선택 <span class="step-zh">自由选择兵种与装备配置</span></h3>
+            <p>돌격병, 의무병, 보급병, 정찰병 중 상황에 맞는 역할을 고르고 무기를 커스터마이징하는 재미가 큽니다.</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">03</span>
+          <div class="step-body">
+            <h3>분대원과 함께 거점을 돌파하는 팀워크 <span class="step-zh">与小队协同突破防线的配合</span></h3>
+            <p>혼자 싸우는 것보다 연막탄을 치고 동료를 살리며 거점을 탈환할 때 진정한 협동의 즐거움을 느낍니다.</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">04</span>
+          <div class="step-body">
+            <h3>변화무쌍한 전황 속 전략적 판단 <span class="step-zh">瞬息万变战局中的策略抉择</span></h3>
+            <p>날씨가 변하고 엄폐물이 무너지는 환경에서 우회 기동이나 보급 요청을 내리는 순간의 판단이 승패를 가릅니다.</p>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">05</span>
+          <div class="step-body">
+            <h3>접전 끝에 거두는 짜릿한 승리와 여운 <span class="step-zh">激烈交锋后获胜的畅快成就感</span></h3>
+            <p>마지막 1티켓 차이로 역전승을 거둘 때 느끼는 쾌감 덕분에 하루의 스트레스가 시원하게 풀립니다.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ==================== [실습 2] 게임 메뉴 룰렛 웹앱 ==================== -->
+    <section id="section-p2" class="practice-section" aria-labelledby="p2-title">
+      <div class="section-head">
+        <div class="badge-row">
+          <span class="badge">실습 2 · GAME ROULETTE</span>
+          <span class="badge badge-blue">实践 2 · 游戏菜单轮盘</span>
+        </div>
+        <h2 id="p2-title">🎮 게임 메뉴 룰렛 <span class="sub-zh">游戏菜单轮盘</span></h2>
+        <p>게임을 추가·삭제하고 돌리기 버튼을 누르면 2초간 회전 후 무작위로 게임을 선택합니다. (localStorage 자동 저장)</p>
+      </div>
+
+      <div class="roulette-grid">
+        <div class="panel wheel-panel">
+          <div class="wheel-stage">
+            <div class="pointer" aria-hidden="true">▼</div>
+            <canvas id="rouletteCanvas" width="420" height="420"></canvas>
+          </div>
+
+          <button id="spinBtn" class="btn btn-spin" type="button">
+            🎲 돌리기 (2초) · 旋转
+          </button>
+
+          <div id="resultBox" class="result-box" aria-live="polite">
+            <span class="result-label">선택된 게임 · 选中游戏</span>
+            <strong id="resultText" class="result-text">게임을 추가하고 돌려보세요!</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title-row">
+            <h3>게임 목록 <span class="sub-zh">游戏列表</span></h3>
+            <span id="countBadge" class="count-badge">0개</span>
+          </div>
+
+          <form id="addForm" class="add-form" autocomplete="off">
+            <input
+              id="gameInput"
+              type="text"
+              maxlength="30"
+              placeholder="게임 이름 입력 (예: 배틀필드 5) / 输入游戏名称"
+              aria-label="게임 이름 입력"
+            >
+            <button id="addBtn" class="btn btn-add" type="submit">추가 · 添加</button>
+          </form>
+
+          <p id="statusMsg" class="status-msg" role="status"></p>
+          <ul id="gameList" class="game-list"></ul>
+
+          <div id="emptyState" class="empty-state">
+            등록된 게임이 없습니다. 위 입력창에서 게임을 추가해 주세요.<br>
+            <span>暂无游戏，请在上方输入框中添加游戏。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== [실습 3] 가상 동네 카페 매출 대시보드 ==================== -->
+    <section id="section-p3" class="practice-section" aria-labelledby="p3-title">
+      <div class="section-head">
+        <div class="badge-row">
+          <span class="badge">실습 3 · CAFE SALES DASHBOARD</span>
+          <span class="badge badge-blue">实践 3 · 社区咖啡店销售仪表板</span>
+        </div>
+        <h2 id="p3-title">☕ 햇살골목 동네 카페 매출 대시보드 <span class="sub-zh">阳光巷社区咖啡馆销售仪表板</span></h2>
+        <p>가상 데이터 기간: 2026-11-01 ~ 2026-11-30 (30일) · 메뉴 5종 판매량 및 매출 분석 (Chart.js CDN)</p>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card highlight">
+          <span class="kpi-label">30일 총매출 합계 · 30天总销售额</span>
+          <strong id="kpiTotalRevenue" class="kpi-value">-</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">총 판매 수량 · 总销售数量</span>
+          <strong id="kpiTotalQty" class="kpi-value">-</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">일평균 매출 · 日均销售额</span>
+          <strong id="kpiDailyAvg" class="kpi-value">-</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">인기 1위 메뉴 · 最畅销菜单</span>
+          <strong id="kpiBestMenu" class="kpi-value">-</strong>
+        </article>
+      </div>
+
+      <div id="chartWarning" class="warning-banner" hidden>
+        Chart.js CDN을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. (未能加载 Chart.js CDN，请检查网络连接。)
+      </div>
+
+      <div class="charts-grid">
+        <article class="panel">
+          <h3 style="margin:0 0 4px;">📈 일별 매출 추이 (꺾은선 차트)</h3>
+          <p class="sub-caption">按日销售额折线图 (2026-11-01 ~ 11-30)</p>
+          <div class="chart-box">
+            <canvas id="dailyRevenueChart"></canvas>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h3 style="margin:0 0 4px;">📊 메뉴별 판매량 (막대 차트)</h3>
+          <p class="sub-caption">各菜单30天累计销量柱状图 (5종 메뉴 / 5种菜单)</p>
+          <div class="chart-box">
+            <canvas id="menuSalesChart"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel">
+        <h3 style="margin:0 0 4px;">📅 요일별 평균 매출 표</h3>
+        <p class="sub-caption">按星期统计的平均销售额表格 (월요일 ~ 일요일 / 周一至周日)</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>요일 · 星期</th>
+                <th class="num">영업일수 · 天数</th>
+                <th class="num">누적 판매량 · 销量</th>
+                <th class="num">요일 합계 매출 · 合计销售额</th>
+                <th class="num">요일 평균 매출 · 平均销售额</th>
+                <th>비중 · 对比</th>
+              </tr>
+            </thead>
+            <tbody id="weekdayTableBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      DU-FLEX 오픈소스소프트웨어 7주차 오프라인 실습 통합본 (`index.html` 단일 파일) · 한중병기
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script>
     (() => {
-      const PRACTICES = {
-        p1: {
-          src: "practice1/index.html",
-          meta: '<strong>[실습 1 · 实践1]</strong> 배틀필드 5 소개 페이지 · 파일 구성: <code>practice1/index.html</code>, <code>practice1/style.css</code> (2개 파일)'
-        },
-        p2: {
-          src: "practice2/index.html",
-          meta: '<strong>[실습 2 · 实践2]</strong> 게임 메뉴 룰렛 웹앱 · 파일 구성: <code>practice2/index.html</code>, <code>practice2/style.css</code>, <code>practice2/app.js</code> (3개 파일)'
-        },
-        p3: {
-          src: "practice3/index.html",
-          meta: '<strong>[실습 3 · 实践3]</strong> 동네 카페 매출 대시보드 · 파일 구성: <code>practice3/index.html</code>, <code>practice3/data.js</code>, <code>practice3/chart.js</code> (3개 파일)'
-        }
+      // =====================================================
+      // 1. 상단 탭 전환 (전체 보기 / 실습 1 / 실습 2 / 실습 3)
+      // =====================================================
+      const navButtons = document.querySelectorAll(".nav-btn");
+      const sections = {
+        p1: document.getElementById("section-p1"),
+        p2: document.getElementById("section-p2"),
+        p3: document.getElementById("section-p3")
       };
 
-      const frame = document.getElementById("practiceFrame");
-      const metaEl = document.getElementById("practiceMeta");
-      const standaloneLink = document.getElementById("standaloneLink");
-      const tabButtons = document.querySelectorAll(".tab-btn");
-      const viewButtons = document.querySelectorAll(".view-btn");
+      let dailyChartInstance = null;
+      let menuChartInstance = null;
 
-      function selectPractice(key) {
-        const item = PRACTICES[key];
-        if (!item) return;
+      function switchTab(tabKey) {
+        navButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tabKey);
+        });
 
-        frame.src = item.src;
-        standaloneLink.href = item.src;
-        metaEl.innerHTML = item.meta;
+        Object.entries(sections).forEach(([key, el]) => {
+          el.hidden = tabKey !== "all" && tabKey !== key;
+        });
 
-        tabButtons.forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.practice === key);
+        if (tabKey === "all" || tabKey === "p3") {
+          requestAnimationFrame(() => {
+            if (dailyChartInstance) dailyChartInstance.resize();
+            if (menuChartInstance) menuChartInstance.resize();
+          });
+        }
+      }
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // =====================================================
+      // 2. [실습 2] 게임 메뉴 룰렛 로직 (localStorage + 2초 회전)
+      // =====================================================
+      const STORAGE_KEY = "game_menu_roulette_list_v1";
+      const SPIN_DURATION_MS = 2000;
+      const SLICE_COLORS = [
+        "#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6",
+        "#ec4899", "#06b6d4", "#84cc16", "#f97316", "#6366f1"
+      ];
+
+      const rouletteCanvas = document.getElementById("rouletteCanvas");
+      const rCtx = rouletteCanvas.getContext("2d");
+      const spinBtn = document.getElementById("spinBtn");
+      const addForm = document.getElementById("addForm");
+      const gameInput = document.getElementById("gameInput");
+      const addBtn = document.getElementById("addBtn");
+      const gameListEl = document.getElementById("gameList");
+      const countBadge = document.getElementById("countBadge");
+      const emptyState = document.getElementById("emptyState");
+      const statusMsg = document.getElementById("statusMsg");
+      const resultBox = document.getElementById("resultBox");
+      const resultText = document.getElementById("resultText");
+
+      let games = loadGames();
+      let currentAngle = -Math.PI / 2;
+      let isSpinning = false;
+
+      function loadGames() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed)
+            ? parsed.filter((item) => typeof item === "string" && item.trim() !== "")
+            : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveGames() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+        } catch {
+          statusMsg.textContent = "로컬 저장소에 저장할 수 없습니다. (无法保存到本地存储)";
+        }
+      }
+
+      function getSliceColor(index) {
+        return SLICE_COLORS[index % SLICE_COLORS.length];
+      }
+
+      function truncateLabel(text, maxLen) {
+        return text.length > maxLen ? text.slice(0, maxLen - 1) + "…" : text;
+      }
+
+      function drawWheel() {
+        const size = rouletteCanvas.width;
+        const center = size / 2;
+        const radius = center - 10;
+
+        rCtx.clearRect(0, 0, size, size);
+
+        if (games.length === 0) {
+          rCtx.beginPath();
+          rCtx.arc(center, center, radius, 0, Math.PI * 2);
+          rCtx.fillStyle = "#1e293b";
+          rCtx.fill();
+          rCtx.lineWidth = 3;
+          rCtx.strokeStyle = "#334155";
+          rCtx.stroke();
+
+          rCtx.fillStyle = "#94a3b8";
+          rCtx.font = "bold 18px 'Malgun Gothic', 'Microsoft YaHei', sans-serif";
+          rCtx.textAlign = "center";
+          rCtx.textBaseline = "middle";
+          rCtx.fillText("게임을 추가하세요", center, center - 12);
+          rCtx.font = "14px 'Malgun Gothic', 'Microsoft YaHei', sans-serif";
+          rCtx.fillText("请先添加游戏", center, center + 16);
+          return;
+        }
+
+        const sliceAngle = (Math.PI * 2) / games.length;
+
+        games.forEach((game, index) => {
+          const start = currentAngle + index * sliceAngle;
+          const end = start + sliceAngle;
+
+          rCtx.beginPath();
+          rCtx.moveTo(center, center);
+          rCtx.arc(center, center, radius, start, end);
+          rCtx.closePath();
+          rCtx.fillStyle = getSliceColor(index);
+          rCtx.fill();
+
+          rCtx.lineWidth = 2;
+          rCtx.strokeStyle = "#0f172a";
+          rCtx.stroke();
+
+          rCtx.save();
+          rCtx.translate(center, center);
+          rCtx.rotate(start + sliceAngle / 2);
+          rCtx.textAlign = "right";
+          rCtx.textBaseline = "middle";
+          rCtx.fillStyle = "#ffffff";
+          rCtx.shadowColor = "rgba(0, 0, 0, 0.55)";
+          rCtx.shadowBlur = 4;
+          const fontSize = games.length > 8 ? 14 : 17;
+          rCtx.font = `bold ${fontSize}px 'Malgun Gothic', 'Microsoft YaHei', sans-serif`;
+          rCtx.fillText(truncateLabel(game, 11), radius - 22, 0);
+          rCtx.restore();
+        });
+
+        rCtx.beginPath();
+        rCtx.arc(center, center, 24, 0, Math.PI * 2);
+        rCtx.fillStyle = "#0f172a";
+        rCtx.fill();
+        rCtx.lineWidth = 4;
+        rCtx.strokeStyle = "#f8fafc";
+        rCtx.stroke();
+      }
+
+      function renderGameList() {
+        countBadge.textContent = `${games.length}개`;
+        emptyState.style.display = games.length === 0 ? "block" : "none";
+        gameListEl.innerHTML = "";
+
+        games.forEach((game, index) => {
+          const li = document.createElement("li");
+          li.className = "game-item";
+
+          const left = document.createElement("div");
+          left.className = "game-item-left";
+
+          const dot = document.createElement("span");
+          dot.className = "color-dot";
+          dot.style.backgroundColor = getSliceColor(index);
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "game-name";
+          nameSpan.textContent = game;
+
+          left.appendChild(dot);
+          left.appendChild(nameSpan);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-delete";
+          delBtn.textContent = "삭제 · 删除";
+          delBtn.disabled = isSpinning;
+          delBtn.addEventListener("click", () => deleteGame(index));
+
+          li.appendChild(left);
+          li.appendChild(delBtn);
+          gameListEl.appendChild(li);
         });
       }
 
-      tabButtons.forEach((btn) => {
-        btn.addEventListener("click", () => selectPractice(btn.dataset.practice));
+      function updateRouletteUI() {
+        renderGameList();
+        drawWheel();
+        spinBtn.disabled = isSpinning;
+        gameInput.disabled = isSpinning;
+        addBtn.disabled = isSpinning;
+      }
+
+      function addGame(rawName) {
+        if (isSpinning) return;
+        const name = rawName.trim();
+        if (!name) {
+          statusMsg.textContent = "게임 이름을 입력해 주세요. (请输入游戏名称)";
+          return;
+        }
+        if (games.includes(name)) {
+          statusMsg.textContent = "이미 목록에 있는 게임입니다. (该游戏已在列表中)";
+          return;
+        }
+
+        games.push(name);
+        saveGames();
+        statusMsg.textContent = "";
+        gameInput.value = "";
+        gameInput.focus();
+        updateRouletteUI();
+      }
+
+      function deleteGame(index) {
+        if (isSpinning) return;
+        games.splice(index, 1);
+        saveGames();
+        statusMsg.textContent = "";
+        if (games.length === 0) {
+          resultBox.classList.remove("winner");
+          resultText.textContent = "게임을 추가하고 돌려보세요!";
+        }
+        updateRouletteUI();
+      }
+
+      function pickRandomIndex(length) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] % length;
+        }
+        return Math.floor(Math.random() * length);
+      }
+
+      function spinRoulette() {
+        if (isSpinning) return;
+        if (games.length === 0) {
+          statusMsg.textContent = "먼저 게임을 1개 이상 추가해 주세요. (请先至少添加1款游戏)";
+          gameInput.focus();
+          return;
+        }
+
+        statusMsg.textContent = "";
+        isSpinning = true;
+        resultBox.classList.remove("winner");
+        resultText.textContent = "돌아가는 중... 旋转中...";
+        updateRouletteUI();
+
+        const n = games.length;
+        const sliceAngle = (Math.PI * 2) / n;
+        const winnerIndex = pickRandomIndex(n);
+        const offsetInSlice = (winnerIndex + 0.25 + Math.random() * 0.5) * sliceAngle;
+
+        const twoPi = Math.PI * 2;
+        const desiredMod = ((-Math.PI / 2 - offsetInSlice) % twoPi + twoPi) % twoPi;
+        const startAngle = currentAngle;
+        const currentMod = ((startAngle % twoPi) + twoPi) % twoPi;
+        const deltaMod = (desiredMod - currentMod + twoPi) % twoPi;
+        const targetAngle = startAngle + 5 * twoPi + deltaMod;
+
+        const startTime = performance.now();
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / SPIN_DURATION_MS, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          currentAngle = startAngle + (targetAngle - startAngle) * eased;
+          drawWheel();
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            currentAngle = targetAngle;
+            isSpinning = false;
+            resultText.textContent = `🎉 ${games[winnerIndex]}`;
+            resultBox.classList.add("winner");
+            updateRouletteUI();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      addForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        addGame(gameInput.value);
+      });
+      spinBtn.addEventListener("click", spinRoulette);
+      updateRouletteUI();
+
+      // =====================================================
+      // 3. [실습 3] 가상 카페 매출 데이터 (30일 × 메뉴 5종) + 차트
+      // =====================================================
+      const CAFE_MENUS = [
+        { key: "americano", nameKo: "아메리카노", nameZh: "美式咖啡", price: 4000, color: "#6366f1" },
+        { key: "latte", nameKo: "카페라떼", nameZh: "拿铁咖啡", price: 4500, color: "#0ea5e9" },
+        { key: "vanilla", nameKo: "바닐라라떼", nameZh: "香草拿铁", price: 5000, color: "#f59e0b" },
+        { key: "matcha", nameKo: "말차크림라떼", nameZh: "抹茶奶油拿铁", price: 5500, color: "#10b981" },
+        { key: "sandwich", nameKo: "크루아상 샌드위치", nameZh: "可颂三明治", price: 6000, color: "#ec4899" }
+      ];
+
+      const RAW_DAILY_QUANTITIES = [
+        { date: "2026-11-01", quantities: { americano: 58, latte: 42, vanilla: 28, matcha: 22, sandwich: 31 } },
+        { date: "2026-11-02", quantities: { americano: 41, latte: 27, vanilla: 16, matcha: 12, sandwich: 18 } },
+        { date: "2026-11-03", quantities: { americano: 45, latte: 30, vanilla: 19, matcha: 14, sandwich: 20 } },
+        { date: "2026-11-04", quantities: { americano: 47, latte: 33, vanilla: 21, matcha: 15, sandwich: 22 } },
+        { date: "2026-11-05", quantities: { americano: 49, latte: 31, vanilla: 20, matcha: 17, sandwich: 21 } },
+        { date: "2026-11-06", quantities: { americano: 55, latte: 38, vanilla: 25, matcha: 20, sandwich: 26 } },
+        { date: "2026-11-07", quantities: { americano: 64, latte: 46, vanilla: 32, matcha: 25, sandwich: 34 } },
+        { date: "2026-11-08", quantities: { americano: 60, latte: 43, vanilla: 29, matcha: 24, sandwich: 32 } },
+        { date: "2026-11-09", quantities: { americano: 42, latte: 28, vanilla: 17, matcha: 13, sandwich: 17 } },
+        { date: "2026-11-10", quantities: { americano: 46, latte: 31, vanilla: 18, matcha: 15, sandwich: 19 } },
+        { date: "2026-11-11", quantities: { americano: 50, latte: 34, vanilla: 22, matcha: 18, sandwich: 23 } },
+        { date: "2026-11-12", quantities: { americano: 48, latte: 32, vanilla: 21, matcha: 16, sandwich: 22 } },
+        { date: "2026-11-13", quantities: { americano: 56, latte: 40, vanilla: 26, matcha: 21, sandwich: 28 } },
+        { date: "2026-11-14", quantities: { americano: 66, latte: 48, vanilla: 34, matcha: 27, sandwich: 36 } },
+        { date: "2026-11-15", quantities: { americano: 62, latte: 44, vanilla: 30, matcha: 25, sandwich: 33 } },
+        { date: "2026-11-16", quantities: { americano: 40, latte: 26, vanilla: 15, matcha: 11, sandwich: 16 } },
+        { date: "2026-11-17", quantities: { americano: 44, latte: 29, vanilla: 18, matcha: 14, sandwich: 20 } },
+        { date: "2026-11-18", quantities: { americano: 49, latte: 35, vanilla: 22, matcha: 17, sandwich: 24 } },
+        { date: "2026-11-19", quantities: { americano: 51, latte: 36, vanilla: 23, matcha: 19, sandwich: 25 } },
+        { date: "2026-11-20", quantities: { americano: 57, latte: 41, vanilla: 27, matcha: 22, sandwich: 29 } },
+        { date: "2026-11-21", quantities: { americano: 68, latte: 50, vanilla: 35, matcha: 28, sandwich: 38 } },
+        { date: "2026-11-22", quantities: { americano: 63, latte: 45, vanilla: 31, matcha: 26, sandwich: 35 } },
+        { date: "2026-11-23", quantities: { americano: 43, latte: 29, vanilla: 17, matcha: 13, sandwich: 19 } },
+        { date: "2026-11-24", quantities: { americano: 47, latte: 32, vanilla: 20, matcha: 15, sandwich: 21 } },
+        { date: "2026-11-25", quantities: { americano: 50, latte: 35, vanilla: 22, matcha: 18, sandwich: 23 } },
+        { date: "2026-11-26", quantities: { americano: 52, latte: 37, vanilla: 24, matcha: 19, sandwich: 24 } },
+        { date: "2026-11-27", quantities: { americano: 59, latte: 42, vanilla: 28, matcha: 23, sandwich: 30 } },
+        { date: "2026-11-28", quantities: { americano: 70, latte: 52, vanilla: 36, matcha: 29, sandwich: 39 } },
+        { date: "2026-11-29", quantities: { americano: 65, latte: 47, vanilla: 32, matcha: 27, sandwich: 36 } },
+        { date: "2026-11-30", quantities: { americano: 44, latte: 30, vanilla: 18, matcha: 14, sandwich: 18 } }
+      ];
+
+      const DAILY_SALES_DATA = RAW_DAILY_QUANTITIES.map((day) => {
+        const revenues = {};
+        let totalQuantity = 0;
+        let totalRevenue = 0;
+
+        CAFE_MENUS.forEach((menu) => {
+          const qty = day.quantities[menu.key];
+          const rev = qty * menu.price;
+          revenues[menu.key] = rev;
+          totalQuantity += qty;
+          totalRevenue += rev;
+        });
+
+        return {
+          date: day.date,
+          quantities: day.quantities,
+          revenues,
+          totalQuantity,
+          totalRevenue
+        };
       });
 
-      viewButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const isMobile = btn.dataset.mode === "mobile";
-          frame.classList.toggle("mobile-mode", isMobile);
-          viewButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      const formatWon = (value) => `₩${Math.round(value).toLocaleString("ko-KR")}`;
+      const formatNum = (value) => value.toLocaleString("ko-KR");
+
+      const totalRevenue = DAILY_SALES_DATA.reduce((sum, day) => sum + day.totalRevenue, 0);
+      const totalQuantity = DAILY_SALES_DATA.reduce((sum, day) => sum + day.totalQuantity, 0);
+      const dailyAvgRevenue = totalRevenue / DAILY_SALES_DATA.length;
+
+      const menuTotals = CAFE_MENUS.map((menu) => ({
+        ...menu,
+        totalQty: DAILY_SALES_DATA.reduce((sum, day) => sum + day.quantities[menu.key], 0),
+        totalRev: DAILY_SALES_DATA.reduce((sum, day) => sum + day.revenues[menu.key], 0)
+      }));
+
+      const bestMenu = [...menuTotals].sort((a, b) => b.totalQty - a.totalQty)[0];
+
+      document.getElementById("kpiTotalRevenue").textContent = formatWon(totalRevenue);
+      document.getElementById("kpiTotalQty").textContent = `${formatNum(totalQuantity)}개`;
+      document.getElementById("kpiDailyAvg").textContent = formatWon(dailyAvgRevenue);
+      document.getElementById("kpiBestMenu").textContent = `${bestMenu.nameKo} (${formatNum(bestMenu.totalQty)}개)`;
+
+      const weekdayOrder = [
+        { dayIndex: 1, ko: "월요일", zh: "周一" },
+        { dayIndex: 2, ko: "화요일", zh: "周二" },
+        { dayIndex: 3, ko: "수요일", zh: "周三" },
+        { dayIndex: 4, ko: "목요일", zh: "周四" },
+        { dayIndex: 5, ko: "금요일", zh: "周五" },
+        { dayIndex: 6, ko: "토요일", zh: "周六" },
+        { dayIndex: 0, ko: "일요일", zh: "周日" }
+      ];
+
+      const weekdayStats = weekdayOrder.map((wd) => {
+        const matchingDays = DAILY_SALES_DATA.filter((item) => {
+          const d = new Date(`${item.date}T00:00:00`);
+          return d.getDay() === wd.dayIndex;
         });
+        const sumRev = matchingDays.reduce((acc, d) => acc + d.totalRevenue, 0);
+        const sumQty = matchingDays.reduce((acc, d) => acc + d.totalQuantity, 0);
+        const avgRev = matchingDays.length > 0 ? sumRev / matchingDays.length : 0;
+        return { ...wd, count: matchingDays.length, sumRev, sumQty, avgRev };
       });
+
+      const maxWeekdayAvg = Math.max(...weekdayStats.map((w) => w.avgRev));
+      const tbody = document.getElementById("weekdayTableBody");
+      tbody.innerHTML = "";
+
+      weekdayStats.forEach((row) => {
+        const tr = document.createElement("tr");
+        const isPeak = row.avgRev === maxWeekdayAvg;
+        if (isPeak) tr.classList.add("peak-row");
+        const ratio = maxWeekdayAvg > 0 ? Math.round((row.avgRev / maxWeekdayAvg) * 100) : 0;
+
+        tr.innerHTML = `
+          <td>
+            <strong>${row.ko}</strong>
+            <span class="sub-zh">${row.zh}</span>
+            ${isPeak ? '<span class="peak-badge">최고</span>' : ""}
+          </td>
+          <td class="num">${row.count}일</td>
+          <td class="num">${formatNum(row.sumQty)}개</td>
+          <td class="num">${formatWon(row.sumRev)}</td>
+          <td class="num strong">${formatWon(row.avgRev)}</td>
+          <td class="bar-cell">
+            <div class="mini-bar-track">
+              <div class="mini-bar-fill" style="width: ${ratio}%"></div>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (typeof Chart === "undefined") {
+        document.getElementById("chartWarning").hidden = false;
+      } else {
+        Chart.defaults.color = "#cbd5e1";
+        Chart.defaults.font.family = "'Malgun Gothic', 'Microsoft YaHei', system-ui, sans-serif";
+
+        dailyChartInstance = new Chart(document.getElementById("dailyRevenueChart").getContext("2d"), {
+          type: "line",
+          data: {
+            labels: DAILY_SALES_DATA.map((d) => d.date.slice(5)),
+            datasets: [
+              {
+                label: "일별 매출 (원 / 韩元)",
+                data: DAILY_SALES_DATA.map((d) => d.totalRevenue),
+                borderColor: "#f59e0b",
+                backgroundColor: "rgba(245, 158, 11, 0.16)",
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                pointHoverRadius: 6,
+                pointBackgroundColor: "#fbbf24",
+                fill: true,
+                tension: 0.28
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: true, labels: { color: "#e2e8f0" } },
+              tooltip: { callbacks: { label: (ctx) => ` 매출: ${formatWon(ctx.parsed.y)}` } }
+            },
+            scales: {
+              x: { grid: { color: "rgba(148, 163, 184, 0.1)" }, ticks: { maxRotation: 45, minRotation: 0 } },
+              y: {
+                grid: { color: "rgba(148, 163, 184, 0.12)" },
+                ticks: { callback: (val) => `${Math.round(val / 10000)}만` }
+              }
+            }
+          }
+        });
+
+        menuChartInstance = new Chart(document.getElementById("menuSalesChart").getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: menuTotals.map((m) => `${m.nameKo} (${m.nameZh})`),
+            datasets: [
+              {
+                label: "30일 누적 판매량 (개 / 份)",
+                data: menuTotals.map((m) => m.totalQty),
+                backgroundColor: menuTotals.map((m) => m.color),
+                borderRadius: 8,
+                borderSkipped: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: true, labels: { color: "#e2e8f0" } },
+              tooltip: {
+                callbacks: {
+                  afterLabel: (ctx) => `매출 합계: ${formatWon(menuTotals[ctx.dataIndex].totalRev)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: {
+                beginAtZero: true,
+                grid: { color: "rgba(148, 163, 184, 0.12)" },
+                ticks: { callback: (val) => `${val}개` }
+              }
+            }
+          }
+        });
+      }
     })();
   </script>
 </body>
