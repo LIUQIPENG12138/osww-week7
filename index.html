@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DU-FLEX 7주차 실습 통합 페이지 | 第7周实践统一入口</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #131b2e;
+      --surface-alt: #1b253d;
+      --border: #2a3756;
+      --accent: #f59e0b;
+      --blue: #60a5fa;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .portal {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #162036 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--blue);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(96, 165, 250, 0.12);
+    }
+
+    .open-link {
+      display: inline-block;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      background: rgba(96, 165, 250, 0.12);
+    }
+
+    .open-link:hover {
+      background: rgba(96, 165, 250, 0.22);
+    }
+
+    .info-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-strip strong {
+      color: var(--accent);
+    }
+
+    .frame-stage {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      background: #090d16;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: calc(100vh - 130px);
+      min-height: 640px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #0f141b;
+      transition: width 0.2s ease;
+    }
+
+    .preview-frame.mobile-mode {
+      width: 375px;
+      max-width: 100%;
+      box-shadow: 0 0 0 6px #1e293b;
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        padding: 12px;
+      }
+
+      .frame-stage {
+        padding: 8px;
+      }
+
+      .preview-frame {
+        height: calc(100vh - 180px);
+        min-height: 540px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="portal">
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="brand-title">DU-FLEX 7주차 실습 통합 런처 · 第7周实践统一入口</h1>
+        <p class="brand-sub">실습 1 · 실습 2 · 실습 3을 하나의 index.html에서 바로 전환해 확인할 수 있습니다</p>
+      </div>
+
+      <nav class="tabs" aria-label="실습 선택 탭">
+        <button class="tab-btn active" type="button" data-practice="p1">실습 1 · 배틀필드 5</button>
+        <button class="tab-btn" type="button" data-practice="p2">실습 2 · 게임 룰렛</button>
+        <button class="tab-btn" type="button" data-practice="p3">실습 3 · 카페 대시보드</button>
+      </nav>
+
+      <div class="actions">
+        <button class="view-btn active" type="button" data-mode="desktop">PC 폭</button>
+        <button class="view-btn" type="button" data-mode="mobile">모바일 폭 (375px)</button>
+        <a id="standaloneLink" class="open-link" href="practice1/index.html" target="_blank" rel="noopener">단독 창 열기 · 单独打开 ↗</a>
+      </div>
+    </header>
+
+    <div class="info-strip">
+      <span id="practiceMeta">
+        <strong>[실습 1]</strong> 파일 구성: <code>practice1/index.html</code>, <code>practice1/style.css</code> (2개 파일)
+      </span>
+      <span>실행 방법: 별도 설치 없이 <code>index.html</code> 더블클릭 실행</span>
+    </div>
+
+    <main class="frame-stage">
+      <iframe
+        id="practiceFrame"
+        class="preview-frame"
+        src="practice1/index.html"
+        title="DU-FLEX 7주차 실습 미리보기"
+      ></iframe>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const PRACTICES = {
+        p1: {
+          src: "practice1/index.html",
+          meta: '<strong>[실습 1 · 实践1]</strong> 배틀필드 5 소개 페이지 · 파일 구성: <code>practice1/index.html</code>, <code>practice1/style.css</code> (2개 파일)'
+        },
+        p2: {
+          src: "practice2/index.html",
+          meta: '<strong>[실습 2 · 实践2]</strong> 게임 메뉴 룰렛 웹앱 · 파일 구성: <code>practice2/index.html</code>, <code>practice2/style.css</code>, <code>practice2/app.js</code> (3개 파일)'
+        },
+        p3: {
+          src: "practice3/index.html",
+          meta: '<strong>[실습 3 · 实践3]</strong> 동네 카페 매출 대시보드 · 파일 구성: <code>practice3/index.html</code>, <code>practice3/data.js</code>, <code>practice3/chart.js</code> (3개 파일)'
+        }
+      };
+
+      const frame = document.getElementById("practiceFrame");
+      const metaEl = document.getElementById("practiceMeta");
+      const standaloneLink = document.getElementById("standaloneLink");
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const viewButtons = document.querySelectorAll(".view-btn");
+
+      function selectPractice(key) {
+        const item = PRACTICES[key];
+        if (!item) return;
+
+        frame.src = item.src;
+        standaloneLink.href = item.src;
+        metaEl.innerHTML = item.meta;
+
+        tabButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.practice === key);
+        });
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => selectPractice(btn.dataset.practice));
+      });
+
+      viewButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const isMobile = btn.dataset.mode === "mobile";
+          frame.classList.toggle("mobile-mode", isMobile);
+          viewButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
